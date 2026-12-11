@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои записи — DogGroom</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container page">
+    <h1>Мои записи</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <p th:if="${appointments.isEmpty()}">У вас пока нет записей. <a th:href="@{/catalog}">Выбрать услугу</a></p>
+
+    <div class="table-wrap" th:if="${!appointments.isEmpty()}">
+        <table>
+            <tr><th>#</th><th>Услуга</th><th>Собака</th><th>Грумер</th><th>Когда</th><th>Сумма</th><th>Статус</th><th></th></tr>
+            <tr th:each="a : ${appointments}">
+                <td th:text="${a.appointmentId}"></td>
+                <td th:text="${a.procedure.procedureName}"></td>
+                <td th:text="${a.dog.dogName}"></td>
+                <td th:text="${a.groomer.fullName}"></td>
+                <td th:text="${#temporals.format(a.startDatetime, 'dd.MM.yyyy HH:mm')}"></td>
+                <td th:text="${a.totalPrice} + ' ₽'"></td>
+                <td><span th:text="${a.status}" th:class="'status ' + ${a.status}"></span></td>
+                <td>
+                    <form th:if="${a.status != 'cancelled' and a.status != 'completed'}"
+                          th:action="@{/my/appointments/{id}/cancel(id=${a.appointmentId})}" method="post" class="inline"
+                          onsubmit="return confirm('Отменить запись?');">
+                        <button type="submit" class="link-btn">Отменить</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

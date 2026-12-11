@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Записи на груминг — админка</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container page">
+    <h1>Записи на груминг</h1>
+    <a class="button" th:href="@{/admin}">← В админ-панель</a>
+
+    <h2>Поиск</h2>
+    <form method="get" th:action="@{/admin/appointments}" class="form search-form">
+        <input type="number" name="searchId" placeholder="Поиск по ID" th:value="${searchId}">
+        <input type="text" name="searchText" placeholder="Поиск по статусу (new, confirmed...)" th:value="${searchText}">
+        <button type="submit">Найти</button>
+        <a class="button" th:href="@{/admin/appointments}">Сбросить</a>
+    </form>
+
+    <h2 th:text="${item.appointmentId == null} ? 'Добавить' : 'Изменить'"></h2>
+    <form th:action="${item.appointmentId == null} ? @{/admin/appointments/add} : @{/admin/appointments/update}"
+          th:object="${item}" method="post" class="form card-form">
+        <input type="hidden" th:field="*{appointmentId}">
+
+        <div class="field">
+            <label>Клиент</label>
+            <select name="user">
+                <option value="">-- выберите --</option>
+                <option th:each="o : ${users}" th:value="${o.userId}" th:text="${o.username}"
+                        th:selected="${item.user != null and item.user.userId == o.userId}"></option>
+            </select>
+            <div class="error" th:if="${#fields.hasErrors('user')}" th:errors="*{user}"></div>
+        </div>
+        <div class="field">
+            <label>Собака</label>
+            <select name="dog">
+                <option value="">-- выберите --</option>
+                <option th:each="o : ${dogs}" th:value="${o.dogId}" th:text="${o.dogName}"
+                        th:selected="${item.dog != null and item.dog.dogId == o.dogId}"></option>
+            </select>
+            <div class="error" th:if="${#fields.hasErrors('dog')}" th:errors="*{dog}"></div>
+        </div>
+        <div class="field">
+            <label>Грумер</label>
+            <select name="groomer">
+                <option value="">-- выберите --</option>
+                <option th:each="o : ${groomers}" th:value="${o.groomerId}" th:text="${o.fullName}"
+                        th:selected="${item.groomer != null and item.groomer.groomerId == o.groomerId}"></option>
+            </select>
+            <div class="error" th:if="${#fields.hasErrors('groomer')}" th:errors="*{groomer}"></div>
+        </div>
+        <div class="field">
+            <label>Процедура</label>
+            <select name="procedure">
+                <option value="">-- выберите --</option>
+                <option th:each="o : ${procedures}" th:value="${o.procedureId}" th:text="${o.procedureName}"
+                        th:selected="${item.procedure != null and item.procedure.procedureId == o.procedureId}"></option>
+            </select>
+            <div class="error" th:if="${#fields.hasErrors('procedure')}" th:errors="*{procedure}"></div>
+        </div>
+        <div class="field">
+            <label>Начало</label>
+            <input type="datetime-local" th:field="*{startDatetime}">
+            <div class="error" th:if="${#fields.hasErrors('startDatetime')}" th:errors="*{startDatetime}"></div>
+        </div>
+        <div class="field">
+            <label>Окончание</label>
+            <input type="datetime-local" th:field="*{endDatetime}">
+            <div class="error" th:if="${#fields.hasErrors('endDatetime')}" th:errors="*{endDatetime}"></div>
+        </div>
+        <div class="field">
+            <label>Статус</label>
+            <select th:field="*{status}">
+                <option value="new">new</option>
+                <option value="confirmed">confirmed</option>
+                <option value="completed">completed</option>
+                <option value="cancelled">cancelled</option>
+            </select>
+            <div class="error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+        </div>
+        <div class="field">
+            <label>Сумма, ₽</label>
+            <input type="number" step="0.01" th:field="*{totalPrice}">
+            <div class="error" th:if="${#fields.hasErrors('totalPrice')}" th:errors="*{totalPrice}"></div>
+        </div>
+        <div class="field">
+            <label>Комментарий</label>
+            <textarea th:field="*{customerComment}"></textarea>
+            <div class="error" th:if="${#fields.hasErrors('customerComment')}" th:errors="*{customerComment}"></div>
+        </div>
+
+        <div class="field">
+            <button type="submit" th:text="${item.appointmentId == null} ? 'Добавить' : 'Сохранить'"></button>
+            <a class="button" th:href="@{/admin/appointments}">Отмена</a>
+        </div>
+    </form>
+
+    <h2>Список</h2>
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Клиент</th>
+                <th>Собака</th>
+                <th>Грумер</th>
+                <th>Процедура</th>
+                <th>Начало</th>
+                <th>Конец</th>
+                <th>Статус</th>
+                <th>Сумма</th>
+                <th>Действия</th>
+            </tr>
+            <tr th:each="row : ${items}">
+                <td th:text="${row.appointmentId}"></td>
+                <td th:text="${row.user != null ? row.user.username : ''}"></td>
+                <td th:text="${row.dog != null ? row.dog.dogName : ''}"></td>
+                <td th:text="${row.groomer != null ? row.groomer.fullName : ''}"></td>
+                <td th:text="${row.procedure != null ? row.procedure.procedureName : ''}"></td>
+                <td th:text="${row.startDatetime != null ? #temporals.format(row.startDatetime, 'dd.MM.yyyy HH:mm') : ''}"></td>
+                <td th:text="${row.endDatetime != null ? #temporals.format(row.endDatetime, 'HH:mm') : ''}"></td>
+                <td th:text="${row.status}"></td>
+                <td th:text="${row.totalPrice}"></td>
+                <td>
+                    <a th:href="@{/admin/appointments/edit/{id}(id=${row.appointmentId})}">Изменить</a>
+                    <form th:action="@{/admin/appointments/delete/{id}(id=${row.appointmentId})}" method="post" class="inline"
+                          onsubmit="return confirm('Удалить запись?');">
+                        <button type="submit" class="link-btn">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+</body>
+</html>

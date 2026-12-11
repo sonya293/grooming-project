@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Запись — DogGroom</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container page narrow">
+    <h1>Запись: <span th:text="${procedure.procedureName}"></span></h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <p>Цена: <b th:text="${procedure.price} + ' ₽'"></b> • Длительность: <b th:text="${procedure.durationMinutes} + ' мин'"></b></p>
+    <p class="meta">Для собак от 25 кг цена +50%. Салон работает с 09:00 до 20:00.</p>
+
+    <div th:if="${dogs.isEmpty()}" class="alert danger">
+        У вас нет собак. <a th:href="@{/my/dogs}">Сначала добавьте собаку</a>.
+    </div>
+
+    <form th:if="${!dogs.isEmpty()}" th:action="@{/appointment/create}" method="post" class="form">
+        <input type="hidden" name="procedureId" th:value="${procedure.procedureId}">
+
+        <div class="field">
+            <label>Собака</label>
+            <select name="dogId" required>
+                <option th:each="d : ${dogs}" th:value="${d.dogId}"
+                        th:text="${d.dogName + ' (' + d.breed + ', ' + d.weight + ' кг)'}"></option>
+            </select>
+        </div>
+        <div class="field">
+            <label>Грумер</label>
+            <select name="groomerId" required>
+                <option th:each="g : ${groomers}" th:value="${g.groomerId}" th:text="${g.fullName}"></option>
+            </select>
+        </div>
+        <div class="field">
+            <label>Дата и время начала</label>
+            <input type="datetime-local" name="startDatetime" required>
+        </div>
+        <div class="field">
+            <label>Комментарий</label>
+            <textarea name="customerComment" placeholder="Пожелания по стрижке"></textarea>
+        </div>
+        <button type="submit">Записаться</button>
+        <a class="button" th:href="@{/catalog}">Отмена</a>
+    </form>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

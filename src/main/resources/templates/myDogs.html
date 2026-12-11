@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои собаки — DogGroom</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container page">
+    <h1>Мои собаки</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <h2>Добавить собаку</h2>
+    <form th:action="@{/my/dogs/add}" method="post" class="form card-form">
+        <div class="field"><label>Кличка</label><input type="text" name="dogName" required></div>
+        <div class="field"><label>Порода</label><input type="text" name="breed" required></div>
+        <div class="field"><label>Вес, кг</label><input type="number" step="0.1" name="weight" required></div>
+        <div class="field"><label>Возраст, лет</label><input type="number" name="age" required></div>
+        <div class="field"><label>Заметки</label><textarea name="notes" placeholder="Характер, аллергии..."></textarea></div>
+        <div class="field"><button type="submit">Добавить</button></div>
+    </form>
+
+    <h2>Список</h2>
+    <p th:if="${dogs.isEmpty()}">У вас пока нет собак.</p>
+    <div class="table-wrap" th:if="${!dogs.isEmpty()}">
+        <table>
+            <tr><th>Кличка</th><th>Порода</th><th>Вес</th><th>Возраст</th><th>Заметки</th><th></th></tr>
+            <tr th:each="d : ${dogs}">
+                <td th:text="${d.dogName}"></td>
+                <td th:text="${d.breed}"></td>
+                <td th:text="${d.weight} + ' кг'"></td>
+                <td th:text="${d.age}"></td>
+                <td th:text="${d.notes}"></td>
+                <td>
+                    <form th:action="@{/my/dogs/delete/{id}(id=${d.dogId})}" method="post" class="inline"
+                          onsubmit="return confirm('Удалить собаку? Её записи тоже удалятся.');">
+                        <button type="submit" class="link-btn">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

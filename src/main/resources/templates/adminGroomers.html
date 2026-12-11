@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Грумеры — админка</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container page">
+    <h1>Грумеры</h1>
+    <a class="button" th:href="@{/admin}">← В админ-панель</a>
+
+    <h2>Поиск</h2>
+    <form method="get" th:action="@{/admin/groomers}" class="form search-form">
+        <input type="number" name="searchId" placeholder="Поиск по ID" th:value="${searchId}">
+        <input type="text" name="searchText" placeholder="Поиск по ФИО" th:value="${searchText}">
+        <button type="submit">Найти</button>
+        <a class="button" th:href="@{/admin/groomers}">Сбросить</a>
+    </form>
+
+    <h2 th:text="${item.groomerId == null} ? 'Добавить' : 'Изменить'"></h2>
+    <form th:action="${item.groomerId == null} ? @{/admin/groomers/add} : @{/admin/groomers/update}"
+          th:object="${item}" method="post" class="form card-form">
+        <input type="hidden" th:field="*{groomerId}">
+
+        <div class="field">
+            <label>ФИО</label>
+            <input type="text" th:field="*{fullName}">
+            <div class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+        </div>
+        <div class="field">
+            <label>Стаж, лет</label>
+            <input type="number" th:field="*{experienceYears}">
+            <div class="error" th:if="${#fields.hasErrors('experienceYears')}" th:errors="*{experienceYears}"></div>
+        </div>
+        <div class="field">
+            <label>Телефон</label>
+            <input type="text" th:field="*{phone}">
+            <div class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+        </div>
+        <div class="field">
+            <label>Описание</label>
+            <textarea th:field="*{description}"></textarea>
+            <div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+        </div>
+
+        <div class="field">
+            <button type="submit" th:text="${item.groomerId == null} ? 'Добавить' : 'Сохранить'"></button>
+            <a class="button" th:href="@{/admin/groomers}">Отмена</a>
+        </div>
+    </form>
+
+    <h2>Список</h2>
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>ФИО</th>
+                <th>Стаж</th>
+                <th>Телефон</th>
+                <th>Действия</th>
+            </tr>
+            <tr th:each="row : ${items}">
+                <td th:text="${row.groomerId}"></td>
+                <td th:text="${row.fullName}"></td>
+                <td th:text="${row.experienceYears}"></td>
+                <td th:text="${row.phone}"></td>
+                <td>
+                    <a th:href="@{/admin/groomers/edit/{id}(id=${row.groomerId})}">Изменить</a>
+                    <form th:action="@{/admin/groomers/delete/{id}(id=${row.groomerId})}" method="post" class="inline"
+                          onsubmit="return confirm('Удалить запись?');">
+                        <button type="submit" class="link-btn">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+</body>
+</html>

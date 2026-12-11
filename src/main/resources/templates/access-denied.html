@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нет доступа</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container page narrow">
+    <h1>Доступ запрещён</h1>
+    <p>У вашей роли нет прав для этой страницы.</p>
+    <a class="button" th:href="@{/}">На главную</a>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container page">
+    <h1>Админ-панель</h1>
+    <div class="menu">
+        <a class="button" th:href="@{/swagger-ui/index.html}" target="_blank">Swagger UI (API)</a>
+        <a class="button" th:href="@{/admin/appointments}">Записи</a>
+        <a class="button" th:href="@{/admin/procedures}">Процедуры</a>
+        <a class="button" th:href="@{/admin/groomers}">Грумеры</a>
+        <a class="button" th:href="@{/admin/dogs}">Собаки</a>
+        <a class="button" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}">Пользователи и роли</a>
+        <a class="button" th:href="@{/reviews}">Отзывы (удаление)</a>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

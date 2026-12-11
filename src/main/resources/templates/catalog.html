@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Услуги — DogGroom</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container page">
+    <h1>Услуги груминга</h1>
+
+    <form method="get" th:action="@{/catalog}" class="form search-form">
+        <input type="text" name="searchText" placeholder="Поиск по названию" th:value="${searchText}">
+        <select name="category">
+            <option value="">Все категории</option>
+            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
+                    th:selected="${c == selectedCategory}"></option>
+        </select>
+        <button type="submit">Найти</button>
+        <a class="button" th:href="@{/catalog}">Сбросить</a>
+    </form>
+
+    <div class="cards">
+        <div class="card" th:each="p : ${procedures}">
+            <div class="emoji">🐩</div>
+            <h3 th:text="${p.procedureName}"></h3>
+            <p class="meta" th:text="${p.category} + ' • ' + ${p.durationMinutes} + ' мин'"></p>
+            <p th:text="${p.description}"></p>
+            <span class="price" th:text="${p.price} + ' ₽'"></span>
+            <a class="btn-small" th:href="@{/appointment/create(procedureId=${p.procedureId})}">Записаться</a>
+        </div>
+    </div>
+    <p th:if="${procedures.isEmpty()}" class="center">Ничего не найдено.</p>
+    <p class="meta">Для собак от 25 кг цена увеличивается на 50%.</p>
+
+    <h2>Наши грумеры</h2>
+    <div class="cards">
+        <div class="card" th:each="g : ${groomers}">
+            <div class="emoji">✂️</div>
+            <h3 th:text="${g.fullName}"></h3>
+            <p class="meta" th:text="'Стаж: ' + ${g.experienceYears} + ' лет'"></p>
+            <p th:text="${g.description}"></p>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

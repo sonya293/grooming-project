@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отзывы — DogGroom</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<div class="container page">
+    <h1>Отзывы</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div sec:authorize="isAuthenticated()">
+        <h2>Оставить отзыв</h2>
+        <form th:action="@{/reviews/add}" method="post" class="form">
+            <div class="field">
+                <label>Оценка</label>
+                <select name="rating">
+                    <option value="5">5 — отлично</option>
+                    <option value="4">4 — хорошо</option>
+                    <option value="3">3 — нормально</option>
+                    <option value="2">2 — плохо</option>
+                    <option value="1">1 — ужасно</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Текст отзыва</label>
+                <textarea name="reviewText" required></textarea>
+            </div>
+            <button type="submit">Отправить</button>
+        </form>
+    </div>
+    <p sec:authorize="!isAuthenticated()"><a th:href="@{/login}">Войдите</a>, чтобы оставить отзыв.</p>
+
+    <div class="card review" th:each="r : ${reviews}">
+        <h3>
+            <span th:text="${r.user.username}"></span>
+            <span class="stars" th:text="${#strings.repeat('★', r.rating)}"></span>
+        </h3>
+        <p th:text="${r.reviewText}"></p>
+        <p class="meta" th:text="${#temporals.format(r.createdAt, 'dd.MM.yyyy HH:mm')}"></p>
+        <form sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:action="@{/reviews/delete/{id}(id=${r.reviewId})}"
+              method="post" class="inline" onsubmit="return confirm('Удалить отзыв?');">
+            <button type="submit" class="link-btn">Удалить</button>
+        </form>
+    </div>
+    <p th:if="${reviews.isEmpty()}" class="center">Пока нет отзывов.</p>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

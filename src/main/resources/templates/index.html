@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DogGroom — груминг собак</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+
+<section class="hero">
+    <div class="overlay">
+        <h1>Груминг для вашей собаки</h1>
+        <p>Стрижка, купание, тримминг и уход — запишитесь онлайн за минуту</p>
+        <a class="btn" th:href="@{/catalog}">Записаться</a>
+    </div>
+</section>
+
+<section class="container about">
+    <h2>Почему мы?</h2>
+    <div class="cards">
+        <div class="card"><h3>✂️ Опытные мастера</h3><p>Грумеры со стажем работают с любыми породами.</p></div>
+        <div class="card"><h3>🧴 Безопасная косметика</h3><p>Профессиональные средства без аллергенов.</p></div>
+        <div class="card"><h3>📅 Онлайн-запись</h3><p>Выберите мастера и время — без звонков.</p></div>
+    </div>
+</section>
+
+<section class="container">
+    <h2>Популярные услуги</h2>
+    <div class="cards">
+        <div class="card" th:each="p : ${popular}">
+            <div class="emoji">🐕</div>
+            <h3 th:text="${p.procedureName}"></h3>
+            <p th:text="${p.description}"></p>
+            <p class="meta" th:text="${p.durationMinutes} + ' мин'"></p>
+            <span class="price" th:text="${p.price} + ' ₽'"></span>
+            <a class="btn-small" th:href="@{/appointment/create(procedureId=${p.procedureId})}">Записаться</a>
+        </div>
+    </div>
+    <p style="margin-top:30px"><a class="btn" th:href="@{/catalog}">Все услуги</a></p>
+</section>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>
